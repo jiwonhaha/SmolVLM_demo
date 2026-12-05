@@ -1,5 +1,15 @@
 'use strict';
 const messages = {
+  photoIntro: ["예시 사진으로 시작하거나 직접 찍은 사진에 대해 물어보세요.", "Explore the sample photo or bring a picture of your own."],
+  liveIntro: ["카메라에 보이는 장면을 실시간 자막으로 읽어 보세요.", "Point your camera at a scene to read or hear a live description."],
+  sampleLabel: ["예시 사진", "Sample photo"],
+  sampleAlt: ["주황색 우주복을 입은 우주비행사 아일린 콜린스", "Astronaut Eileen Collins wearing an orange flight suit"],
+  sampleExample: ["우주복은 무슨 색인가요?", "What color is the astronaut’s suit?"],
+  describePhoto: ["장면을 설명해 주세요", "Describe the scene"],
+  backgroundQuestion: ["배경에 뭐가 있나요?", "What’s in the background?"],
+  cameraSettings: ["카메라 설정", "Camera settings"],
+  modelCredit: ["시각 언어 모델", "Vision model"],
+  paper: ["연구 논문 ↗", "Research paper ↗"],
   photoTitle: ["카메라로 물어보기", "Camera Q&A"],
   liveTitle: ["실시간 영상 · 카메라로 물어보기", "Live camera · Camera Q&A"],
   live: ["실시간 영상", "Live camera"],

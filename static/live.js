@@ -70,6 +70,7 @@ function finish(message = 'stopped') {
   session.recordingStream?.getTracks().forEach(track => track.stop());
   session.stream?.getTracks().forEach(track => track.stop());
   view.srcObject = null;
+  viewer.classList.remove('streaming');
   window.speechSynthesis?.cancel();
   get('snapshot').hidden = true;
   stop.hidden = true;
@@ -170,6 +171,7 @@ async function openCamera(session, lens) {
   view.srcObject = stream;
   try {
     await view.play();
+    if (current === session) viewer.classList.add('streaming');
   } catch (error) {
     stream.getTracks().forEach(track => track.stop());
     throw error;

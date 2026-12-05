@@ -2,6 +2,16 @@
 
 Ask questions about a phone photo or get live captions from the camera. An Apple Silicon Mac runs SmolVLM locally. The phone needs only a browser. Both modes support English and Korean.
 
+![Camera QA showing the NASA sample portrait beside the question form](docs/photo-qa.webp)
+
+## Model credits and references
+
+Camera QA uses Hugging Face’s pretrained **SmolVLM-Instruct** to answer photo questions and caption individual camera frames. The default checkpoint is the MLX Community’s 8-bit conversion for Apple Silicon. [Original model card](https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct) · [8-bit MLX checkpoint](https://huggingface.co/mlx-community/SmolVLM-Instruct-8bit)
+
+Andrés Marafioti et al. (2025). *SmolVLM: Redefining small and efficient multimodal models*. arXiv:2504.05299. [Read the paper](https://arxiv.org/abs/2504.05299)
+
+The photo page opens with a public-domain NASA portrait of astronaut Eileen Collins, distributed by scikit-image. You can ask about this sample before taking a photo. [Image credit and provenance](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
+
 ## Run on an Apple Silicon Mac
 
 From the repository root, use an arm64 build of Python 3.11 on an MLX-compatible version of macOS.

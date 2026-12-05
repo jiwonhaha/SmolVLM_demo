@@ -3,13 +3,31 @@ const file = el('file'), question = el('question'), statusLine = el('status');
 let photo = '', history = [], busy = false;
 
 function refresh() {
-  el('ask').disabled = busy || !photo || !question.value.trim();
+  el('ask').disabled = busy || !question.value.trim();
   el('take').disabled = busy;
   question.disabled = busy;
   el('retry').disabled = busy;
 }
 el('take').onclick = () => file.click();
 question.oninput = refresh;
+for (const suggestion of document.querySelectorAll('.suggestions button')) {
+  suggestion.onclick = () => {
+    if (busy) return;
+    question.value = suggestion.textContent;
+    refresh();
+    question.focus();
+  };
+}
+
+function jpegData(image) {
+  const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', .84);
+}
+
 file.onchange = async () => {
   const selected = file.files[0];
   if (!selected) return;
@@ -20,15 +38,12 @@ file.onchange = async () => {
     const image = new Image();
     image.src = url;
     await image.decode();
-    const scale = Math.min(1, 1280 / Math.max(image.width, image.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    photo = canvas.toDataURL('image/jpeg', .84);
+    photo = jpegData(image);
     el('preview').src = photo;
-    el('preview').hidden = false;
-    el('empty').hidden = true;
+    el('preview').dataset.alt = 'preview';
+    el('preview').alt = translate('preview');
+    setMessage(el('frame-label'), 'selectedPhoto');
+    el('photo-credit').hidden = true;
     setMessage(el('take'), 'retake');
     el('answers').replaceChildren();
     history = [];
@@ -64,13 +79,18 @@ el('retry').onclick = async () => {
 
 document.querySelector('form').onsubmit = async event => {
   event.preventDefault();
-  if (busy || !photo || !question.value.trim()) return;
+  if (busy || !question.value.trim()) return;
   const prompt = question.value.trim();
   const answerLanguage = language;
   busy = true;
   refresh();
   setMessage(statusLine, 'thinking');
   try {
+    if (!photo) {
+      const sample = el('preview');
+      await sample.decode();
+      photo = jpegData(sample);
+    }
     const response = await fetch('/api/ask', {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({image: photo.split(',')[1], question: prompt, history: history.slice(-3), language: answerLanguage})
