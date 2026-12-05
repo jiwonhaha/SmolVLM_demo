@@ -37,7 +37,13 @@ For live captions on a phone, the browser needs HTTPS and camera permission. On 
 
 ### Who’s here
 
-Open **Who’s here** (접속자) below either camera view to see visitors from the past 24 hours and their latest join times. Each browser starts with a guest name. Visitors can set a display name visible to everyone with access to the app. The list identifies browser profiles per site, so the same person on another device or URL can appear twice.
+On the server Mac, run the following from the repository root, alongside the camera server:
+
+```sh
+.venv/bin/python host_dashboard.py
+```
+
+Open [the local visitor dashboard](http://127.0.0.1:8001/) on that Mac to see online visitors, recent visitors, and their latest join times. The dashboard listens on the Mac’s loopback interface. The camera site and its public tunnel only accept check-ins and return the caller’s own display name. Visitors can set a name under **My display name** (내 표시 이름) or use the assigned guest name. Each browser profile is counted separately per site.
 
 A visible tab checks in every 15 seconds. After 60 seconds without a check-in, the visitor appears offline. The local and tunnel servers on the same Mac share the SQLite database in `.cache/presence.sqlite3`. Each check-in removes entries last seen at least 24 hours ago.
 

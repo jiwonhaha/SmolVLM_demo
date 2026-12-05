@@ -2,7 +2,7 @@
 import hashlib
 import sqlite3
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 from fastapi import APIRouter
@@ -20,16 +20,22 @@ class CheckIn(BaseModel):
     name: str | None = Field(default=None, max_length=32)
 
 
-@router.post("/api/presence")
-def check_in(visit: CheckIn):
-    visitor = hashlib.sha256(visit.token.encode("ascii")).hexdigest()
-    name = None if visit.name is None else visit.name.strip()
+@contextmanager
+def connection():
     DATABASE.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(DATABASE, timeout=10)) as db, db:
         db.row_factory = sqlite3.Row
         db.execute("""CREATE TABLE IF NOT EXISTS visitors (
             visitor TEXT PRIMARY KEY, name TEXT, joined INTEGER NOT NULL, seen INTEGER NOT NULL
         )""")
+        yield db
+
+
+@router.post("/api/presence")
+def check_in(visit: CheckIn):
+    visitor = hashlib.sha256(visit.token.encode("ascii")).hexdigest()
+    name = None if visit.name is None else visit.name.strip()
+    with connection() as db:
         db.execute("BEGIN IMMEDIATE")
         now = int(time.time())
         online_since = now - ONLINE_SECONDS
@@ -39,13 +45,20 @@ def check_in(visit: CheckIn):
                 name = COALESCE(excluded.name, visitors.name),
                 joined = CASE WHEN visitors.seen <= ? THEN excluded.joined ELSE visitors.joined END,
                 seen = excluded.seen""", (visitor, name, now, now, online_since))
-        rows = db.execute("SELECT * FROM visitors ORDER BY seen > ? DESC, joined DESC, visitor",
-                          (online_since,)).fetchall()
-    members = [{
+        own = db.execute("SELECT name FROM visitors WHERE visitor = ?", (visitor,)).fetchone()
+    return JSONResponse({"name": own["name"] or ""}, headers={"Cache-Control": "no-store"})
+
+
+def recent_visitors():
+    now = int(time.time())
+    online_since = now - ONLINE_SECONDS
+    with connection() as db:
+        rows = db.execute("""SELECT * FROM visitors WHERE seen > ?
+            ORDER BY seen > ? DESC, joined DESC, visitor""",
+            (now - RETENTION_SECONDS, online_since)).fetchall()
+    return [{
         "name": row["name"] or "",
         "guest": row["visitor"][:6].upper(),
         "joined": row["joined"],
         "online": row["seen"] > online_since,
-        "you": row["visitor"] == visitor,
     } for row in rows]
-    return JSONResponse({"members": members}, headers={"Cache-Control": "no-store"})

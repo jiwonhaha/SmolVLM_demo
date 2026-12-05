@@ -52,15 +52,13 @@
       </section>
     </div>
     <details class="presence">
-      <summary><span data-i18n="presenceTitle">접속자</span> <span id="presence-count"></span></summary>
+      <summary data-i18n="visitorProfile">내 표시 이름</summary>
       <form id="presence-form">
-        <label for="presence-name" data-i18n="displayName">다른 사람에게 보일 이름</label>
+        <label for="presence-name" data-i18n="displayName">서버 운영자에게 보일 이름</label>
         <div><input id="presence-name" maxlength="32" autocomplete="off" data-placeholder="guestName" placeholder="게스트">
           <button data-i18n="applyName">적용</button></div>
       </form>
-      <p data-i18n="presenceHint">최근 24시간 동안 방문한 브라우저와 마지막 접속 시작 시각입니다.</p>
       <p id="presence-status" role="status"></p>
-      <ul id="presence-list"></ul>
     </details>
   </main>
   <footer><span><span data-i18n="modelCredit">시각 언어 모델</span> · <a href="https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct">Hugging Face SmolVLM</a></span>

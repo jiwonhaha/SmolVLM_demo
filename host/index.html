@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="presenceTitle">접속자</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/language.js"></script>
+  <script defer src="/dashboard.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <span class="brand"><i class="brand-lens" aria-hidden="true"></i>Camera QA</span>
+    <select id="language" aria-label="언어 / Language"><option value="ko">한국어</option><option value="en">English</option></select>
+  </header>
+  <main>
+    <div class="intro"><h1 data-i18n="presenceTitle">접속자</h1>
+      <p data-i18n="presenceHint">최근 24시간 동안 방문한 브라우저와 마지막 접속 시작 시각입니다.</p></div>
+    <section class="panel">
+      <strong id="presence-count"></strong>
+      <p id="presence-status" role="status"></p>
+      <ul id="presence-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

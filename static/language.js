@@ -1,13 +1,14 @@
 'use strict';
 const messages = {
   presenceTitle: ["접속자", "Who’s here"],
-  displayName: ["다른 사람에게 보일 이름", "Your name for other visitors"],
+  visitorProfile: ["내 표시 이름", "My display name"],
+  displayName: ["서버 운영자에게 보일 이름", "Name shown to the server owner"],
   guestName: ["게스트", "Guest"],
   applyName: ["적용", "Apply"],
   presenceHint: ["최근 24시간 동안 방문한 브라우저와 마지막 접속 시작 시각입니다.", "Browsers seen in the past 24 hours, with their latest join time."],
   onlineNow: ["접속 중", "Online"],
   offline: ["오프라인", "Offline"],
-  yourself: ["나", "You"],
+  emptyRoster: ["아직 접속자가 없습니다.", "No visitors in the past 24 hours."],
   presenceError: ["접속자 목록을 불러올 수 없어요. 다시 연결 중입니다.", "Visitor list unavailable. Reconnecting…"],
   renameError: ["이름을 저장하지 못했어요. 다시 적용해 주세요.", "Couldn’t save your name. Try Apply again."],
   photoIntro: ["예시 사진으로 시작하거나 직접 찍은 사진에 대해 물어보세요.", "Explore the sample photo or bring a picture of your own."],
