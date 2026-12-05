@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="liveTitle">실시간 영상 · 카메라로 물어보기</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/language.js"></script><script defer src="/static/save-photo.js"></script><script defer src="/static/live.js"></script></head>
+<body><main><header><h1 data-i18n="live">실시간 영상</h1><div class="header-tools"><span>SmolVLM</span><select id="language" aria-label="언어 / Language"><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option></select></div></header>
+<nav data-aria-label="modes" aria-label="촬영 모드"><strong data-i18n="live">실시간 영상</strong><a href="/" data-i18n="photo">사진으로 질문</a></nav>
+<section id="viewer" class="viewer" data-aria-label="liveCamera" aria-label="실시간 카메라">
+<video id="view" autoplay muted playsinline data-aria-label="cameraView" aria-label="실시간 카메라 화면"></video>
+<p id="caption" aria-live="polite" data-i18n="captionHint">카메라를 켜면 화면에 보이는 장면을 설명해 드려요.</p>
+<div class="camera-controls">
+<button id="fullscreen" hidden data-i18n="fullscreen">전체 화면</button>
+<button id="flip" hidden data-i18n="flip">카메라 전환</button>
+<button id="stop" hidden data-i18n="stop">중지</button>
+<button id="snapshot" hidden data-i18n="snapshot">현재 장면을 서버 Mac에 저장</button>
+</div><p id="notice" role="status"></p><p id="snapshot-status" role="status"></p>
+</section>
+<p id="setup" hidden data-i18n="setup">실시간 카메라는 HTTPS로 접속해야 사용할 수 있어요. 서버 Mac에서 .venv/bin/python run-https.py를 실행한 뒤 휴대폰에서 비공개 링크를 여세요.</p>
+<div class="options"><label><input type="checkbox" id="voice" checked> <span data-i18n="voice">장면 설명을 소리 내어 읽기</span></label>
+<label><input type="checkbox" id="record"> <span data-i18n="record">동영상도 녹화하기</span></label></div>
+<button id="start" data-i18n="start">카메라 켜기</button>
+<p><a id="save" hidden data-i18n="download">녹화한 영상 내려받기</a></p></main></body></html>
