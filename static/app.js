@@ -77,7 +77,7 @@ el('retry').onclick = async () => {
   try { await saveSelected(); } finally { busy = false; refresh(); }
 };
 
-document.querySelector('form').onsubmit = async event => {
+el('question').form.onsubmit = async event => {
   event.preventDefault();
   if (busy || !question.value.trim()) return;
   const prompt = question.value.trim();

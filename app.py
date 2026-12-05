@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, ValidationError
 
+from presence import router as presence_router
 from translation import english, korean
 
 STATIC = Path(__file__).parent / "static"
@@ -26,6 +27,7 @@ PHOTOS = Path(__file__).resolve().parent / "saved-photos"
 MODEL = os.environ.get("SMOLVLM_MODEL", "mlx-community/SmolVLM-Instruct-8bit")
 MAX_BODY = 4 * 1024 * 1024
 app = FastAPI(docs_url=None, redoc_url=None)
+app.include_router(presence_router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 worker = ThreadPoolExecutor(max_workers=1)
 busy = asyncio.Lock()

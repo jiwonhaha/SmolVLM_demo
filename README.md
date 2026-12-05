@@ -35,6 +35,12 @@ For live captions on a phone, the browser needs HTTPS and camera permission. On 
 | Inference | `app.py` validates the request, builds a single-image prompt, and generates up to 160 tokens with `mlx-community/SmolVLM-Instruct-8bit`. The model loads on first use. A single worker handles inference, and overlapping questions receive HTTP 429. |
 | Translation | `translation.py` uses NLLB-200 Distilled 600M through CTranslate2 on the Mac CPU. It translates Korean questions and history into English before inference, then translates the answer when the selected output language is Korean. |
 
+### Who’s here
+
+Open **Who’s here** (접속자) below either camera view to see visitors from the past 24 hours and their latest join times. Each browser starts with a guest name. Visitors can set a display name visible to everyone with access to the app. The list identifies browser profiles per site, so the same person on another device or URL can appear twice.
+
+A visible tab checks in every 15 seconds. After 60 seconds without a check-in, the visitor appears offline. The local and tunnel servers on the same Mac share the SQLite database in `.cache/presence.sqlite3`. Each check-in removes entries last seen at least 24 hours ago.
+
 ### HTTP API
 
 | Endpoint | Request | Result |

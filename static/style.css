@@ -115,3 +115,20 @@ footer a:hover { color: var(--ink); }
   .screen { height: clamp(210px, 62vw, 330px); }
   .intro { margin-bottom: 1.15rem; }
 }
+
+.presence { margin-top: 1.4rem; border-block-start: 1px solid var(--line); padding-top: .85rem; }
+.presence summary { cursor: pointer; font-weight: 700; }
+#presence-count { margin-inline-start: .35rem; font: .8rem var(--mono); color: var(--muted); }
+#presence-form { margin-top: 1rem; }
+#presence-form label { display: block; font-size: .88rem; margin-bottom: .3rem; }
+#presence-form div { display: flex; gap: .4rem; }
+#presence-name, #presence-form button { font: inherit; border: 1px solid var(--line); border-radius: .45rem; padding: .4rem .65rem; }
+#presence-name { width: min(16rem, 65%); }
+#presence-form button { background: var(--lime); }
+.presence p, #presence-list span { color: var(--muted); font-size: .85rem; }
+#presence-status:empty { display: none; }
+#presence-list { list-style: none; padding: 0; margin: .5rem 0; max-height: 18rem; overflow: auto; }
+#presence-list li { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .7rem; padding: .35rem .1rem; }
+#presence-list strong { overflow-wrap: anywhere; }
+#presence-list strong::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-right: .5rem; border-radius: 50%; background: #80857d; }
+#presence-list .online strong::before { background: #447331; }

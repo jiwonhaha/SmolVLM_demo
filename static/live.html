@@ -6,6 +6,7 @@
   <title data-i18n="liveTitle">실시간 영상</title>
   <link rel="stylesheet" href="/static/style.css">
   <script defer src="/static/language.js"></script>
+  <script defer src="/static/presence.js"></script>
   <script defer src="/static/save-photo.js"></script>
   <script defer src="/static/live.js"></script>
 </head>
@@ -50,6 +51,17 @@
         <a id="save" hidden data-i18n="download">녹화한 영상 내려받기</a>
       </section>
     </div>
+    <details class="presence">
+      <summary><span data-i18n="presenceTitle">접속자</span> <span id="presence-count"></span></summary>
+      <form id="presence-form">
+        <label for="presence-name" data-i18n="displayName">다른 사람에게 보일 이름</label>
+        <div><input id="presence-name" maxlength="32" autocomplete="off" data-placeholder="guestName" placeholder="게스트">
+          <button data-i18n="applyName">적용</button></div>
+      </form>
+      <p data-i18n="presenceHint">최근 24시간 동안 방문한 브라우저와 마지막 접속 시작 시각입니다.</p>
+      <p id="presence-status" role="status"></p>
+      <ul id="presence-list"></ul>
+    </details>
   </main>
   <footer><span><span data-i18n="modelCredit">시각 언어 모델</span> · <a href="https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct">Hugging Face SmolVLM</a></span>
     <a class="paper" href="https://arxiv.org/abs/2504.05299" data-i18n="paper">연구 논문 ↗</a></footer>
