@@ -19,12 +19,23 @@ From the repository root, use an arm64 build of Python 3.11 on an MLX-compatible
 ```sh
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-./run.sh
 ```
 
-Open `http://localhost:8000` on the Mac or the printed Wi-Fi address on your phone. Choose a photo and ask a question. The first question downloads the vision model, and the first translation downloads the language model. Both are cached under `.cache/huggingface/` by default.
+Choose one launcher from the repository root.
 
-For live captions on a phone, the browser needs HTTPS and camera permission. On the same Wi-Fi network, run `./run-live.sh`, install and trust the printed CA certificate on the phone, and open the printed HTTPS address. For access across networks, install `cloudflared` and run `.venv/bin/python run-https.py`. Anyone with the full tunnel link can use the app until the launcher stops. Requests and responses pass through Cloudflare in this mode.
+| Where you want to use Camera QA | Run on the Mac | What to open |
+| --- | --- | --- |
+| On the Mac, or for photo questions on the same Wi-Fi | `./run.sh` | Open `http://localhost:8000` on the Mac or the printed Wi-Fi address on your phone. |
+| Live camera on the same Wi-Fi | `./run-live.sh` | Install and trust the printed CA certificate on the phone, then open the printed HTTPS address. |
+| Live camera from another network | `.venv/bin/python run-https.py` | Install `cloudflared` first with `brew install cloudflared`. Share the full printed HTTPS link, including the part after `#`. |
+
+Choose the sample photo and ask a question, or open **Live camera** and allow camera access. The Mac downloads the vision model on the first question and the translation model on the first translation. Both use `.cache/huggingface/` by default.
+
+Keep the Mac awake while sharing. Anyone with the full tunnel link can use the camera app. Camera frames and responses pass through Cloudflare, and inference runs on the Mac.
+
+### Stop the servers
+
+Press **Ctrl+C** in the terminal running the camera launcher. For `run-https.py`, this stops both the camera server and its public tunnel. Starting it again creates a new share link. If you also started the private visitor dashboard, press **Ctrl+C** in its terminal to stop it.
 
 ## How it works
 
@@ -43,7 +54,9 @@ On the server Mac, run the following from the repository root, alongside the cam
 .venv/bin/python host_dashboard.py
 ```
 
-Open [the local visitor dashboard](http://127.0.0.1:8001/) on that Mac to see online visitors, recent visitors, and their latest join times. The dashboard listens on the Mac’s loopback interface. The camera site and its public tunnel only accept check-ins and return the caller’s own display name. Each browser automatically gets a nickname such as **Amber Otter 7B2F**. Visitors can change it under **My nickname** (내 닉네임), or clear the field and select **Apply** to restore the generated name. Each browser profile is counted separately per site.
+Open the dashboard on the server Mac to see online visitors, recent visitors, and their latest join times. Only this Mac can access the list. [Local visitor dashboard](http://127.0.0.1:8001/)
+
+Each browser automatically gets a nickname such as **Amber Otter 7B2F**. Refreshing the page keeps the same nickname. Visitors can change it under **My nickname** (내 닉네임), or clear the field and select **Apply** to restore the generated name. A different browser profile or a new tunnel address counts as a separate visitor.
 
 A visible tab checks in every 15 seconds. After 60 seconds without a check-in, the visitor appears offline. The local and tunnel servers on the same Mac share the SQLite database in `.cache/presence.sqlite3`. Each check-in removes entries last seen at least 24 hours ago.
 
@@ -71,6 +84,16 @@ Mac의 이 폴더에서 아래 명령을 실행한 뒤, 터미널에 표시된 *
 터널 프로그램이 없다면 먼저 `brew install cloudflared`를 실행하세요. 링크를 아는 사람은 다른 네트워크에서도 접속할 수 있습니다. 영상에서 추출한 장면과 답변은 Cloudflare를 거치며, 이미지 분석과 번역은 Mac에서 실행됩니다. 터미널에서 Ctrl+C를 누르면 서버와 링크가 종료됩니다. 다시 실행하면 새 링크가 생깁니다.
 
 ## 실시간 영상
+
+### 내 Mac에서 접속자 확인하기
+
+서버 Mac에서 터미널을 하나 더 열고 프로젝트 폴더에서 `.venv/bin/python host_dashboard.py`를 실행하세요. 접속자 목록은 이 Mac에서만 볼 수 있습니다. [접속자 대시보드 열기](http://127.0.0.1:8001/)
+
+처음 접속한 브라우저에는 **Amber Otter 7B2F** 같은 닉네임이 자동으로 붙습니다. 방문자는 **내 닉네임**에서 이름을 바꿀 수 있습니다. 최근 24시간 동안 접속한 브라우저가 목록에 표시되며, 1분 동안 접속 신호가 없으면 오프라인으로 바뀝니다.
+
+카메라 서버와 대시보드를 모두 종료하려면 각각의 터미널에서 **Ctrl+C**를 누르세요.
+
+### 카메라 사용하기
 
 **카메라 켜기**를 누르고 카메라 사용을 허용하세요. 앱이 한 장면을 설명하면 1.5초 뒤에 다음 장면을 가져옵니다. **장면 설명을 소리 내어 읽기**를 켜면 선택한 언어로 자막을 읽습니다. 사용할 수 있는 음성은 기기 설정에 따라 다릅니다.
 
