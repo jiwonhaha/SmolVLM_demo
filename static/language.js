@@ -1,8 +1,8 @@
 'use strict';
 const messages = {
   presenceTitle: ["접속자", "Who’s here"],
-  visitorProfile: ["내 표시 이름", "My display name"],
-  displayName: ["서버 운영자에게 보일 이름", "Name shown to the server owner"],
+  visitorProfile: ["내 닉네임", "My nickname"],
+  displayName: ["자동으로 정해진 닉네임을 바꿀 수 있어요.", "Your nickname is assigned automatically. You can change it here."],
   guestName: ["게스트", "Guest"],
   applyName: ["적용", "Apply"],
   presenceHint: ["최근 24시간 동안 방문한 브라우저와 마지막 접속 시작 시각입니다.", "Browsers seen in the past 24 hours, with their latest join time."],

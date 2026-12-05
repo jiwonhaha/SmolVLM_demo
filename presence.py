@@ -15,6 +15,19 @@ ONLINE_SECONDS = 60
 RETENTION_SECONDS = 24 * 60 * 60
 
 
+# Derive the default from the stored browser digest so it survives refreshes and expiry.
+COLORS = ("Amber", "Azure", "Coral", "Golden", "Indigo", "Ivory", "Jade", "Lilac",
+          "Mint", "Olive", "Peach", "Pearl", "Ruby", "Silver", "Teal", "Violet")
+ANIMALS = ("Badger", "Crane", "Dolphin", "Falcon", "Finch", "Fox", "Gecko", "Heron",
+           "Koala", "Lynx", "Otter", "Owl", "Panda", "Puffin", "Robin", "Wren")
+
+
+def nickname(visitor):
+    color = COLORS[int(visitor[0], 16)]
+    animal = ANIMALS[int(visitor[1], 16)]
+    return f"{color} {animal} {int(visitor[2:6], 16):04X}"
+
+
 class CheckIn(BaseModel):
     token: str = Field(pattern=r"^[0-9a-f]{64}$", min_length=64, max_length=64)
     name: str | None = Field(default=None, max_length=32)
@@ -46,7 +59,7 @@ def check_in(visit: CheckIn):
                 joined = CASE WHEN visitors.seen <= ? THEN excluded.joined ELSE visitors.joined END,
                 seen = excluded.seen""", (visitor, name, now, now, online_since))
         own = db.execute("SELECT name FROM visitors WHERE visitor = ?", (visitor,)).fetchone()
-    return JSONResponse({"name": own["name"] or ""}, headers={"Cache-Control": "no-store"})
+    return JSONResponse({"name": own["name"] or nickname(visitor)}, headers={"Cache-Control": "no-store"})
 
 
 def recent_visitors():
@@ -57,7 +70,7 @@ def recent_visitors():
             ORDER BY seen > ? DESC, joined DESC, visitor""",
             (now - RETENTION_SECONDS, online_since)).fetchall()
     return [{
-        "name": row["name"] or "",
+        "name": row["name"] or nickname(row["visitor"]),
         "guest": row["visitor"][:6].upper(),
         "joined": row["joined"],
         "online": row["seen"] > online_since,

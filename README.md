@@ -43,7 +43,7 @@ On the server Mac, run the following from the repository root, alongside the cam
 .venv/bin/python host_dashboard.py
 ```
 
-Open [the local visitor dashboard](http://127.0.0.1:8001/) on that Mac to see online visitors, recent visitors, and their latest join times. The dashboard listens on the Mac’s loopback interface. The camera site and its public tunnel only accept check-ins and return the caller’s own display name. Visitors can set a name under **My display name** (내 표시 이름) or use the assigned guest name. Each browser profile is counted separately per site.
+Open [the local visitor dashboard](http://127.0.0.1:8001/) on that Mac to see online visitors, recent visitors, and their latest join times. The dashboard listens on the Mac’s loopback interface. The camera site and its public tunnel only accept check-ins and return the caller’s own display name. Each browser automatically gets a nickname such as **Amber Otter 7B2F**. Visitors can change it under **My nickname** (내 닉네임), or clear the field and select **Apply** to restore the generated name. Each browser profile is counted separately per site.
 
 A visible tab checks in every 15 seconds. After 60 seconds without a check-in, the visitor appears offline. The local and tunnel servers on the same Mac share the SQLite database in `.cache/presence.sqlite3`. Each check-in removes entries last seen at least 24 hours ago.
 
