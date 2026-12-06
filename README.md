@@ -4,6 +4,15 @@ Ask questions about a phone photo or get live captions from the camera. An Apple
 
 ![Camera QA showing the NASA sample portrait beside the question form](docs/photo-qa.webp)
 
+## Live session overview
+
+Each guest opens the invite on their own phone and gets captions for their own camera. The phone sends individual frames through Cloudflare to the host Mac. SmolVLM describes each frame in one sentence, and the Mac translates the caption when the guest selects **한국어**.
+
+1. **Host a session.** After the [Mac setup](#run-on-an-apple-silicon-mac), run `caffeinate -i .venv/bin/python run-https.py` from the repository root. Send guests the full HTTPS link printed in Terminal, including everything after `#`. Anyone with that link can join.
+2. **Join from a phone.** Open the link, choose **한국어** or **English**, tap **Start camera**, and allow camera access. Keep the page visible to continue receiving captions. To ask your own question about a still image, choose **Photo Q&A**. You can type in Korean with either language selected. The Mac translates the question into English for SmolVLM and returns the answer in your selected language.
+3. **Save a moment.** The Mac processes automatic caption frames in memory. Tap **Save frame to Mac** to keep a JPEG in the host’s `saved-photos/` folder. For a silent video on your phone, enable **Record video** before starting the camera, then tap **Stop** and **Download recording**.
+4. **End the session.** **Stop** turns off that guest’s camera. To close the invite for everyone, the host presses **Ctrl+C** in the launcher terminal. Keep the Mac awake and online until then. The next launch prints a new invite.
+
 ## Model credits and references
 
 Camera QA uses Hugging Face’s pretrained **SmolVLM-Instruct** to answer photo questions and caption individual camera frames. The default checkpoint is the MLX Community’s 8-bit conversion for Apple Silicon. [Original model card](https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct) · [8-bit MLX checkpoint](https://huggingface.co/mlx-community/SmolVLM-Instruct-8bit)
@@ -30,8 +39,6 @@ Choose one launcher from the repository root.
 | Live camera from another network | `.venv/bin/python run-https.py` | Install `cloudflared` first with `brew install cloudflared`. Share the full printed HTTPS link, including the part after `#`. |
 
 Choose the sample photo and ask a question, or open **Live camera** and allow camera access. The Mac downloads the vision model on the first question and the translation model on the first translation. Both use `.cache/huggingface/` by default.
-
-Keep the Mac awake while sharing. Anyone with the full tunnel link can use the camera app. Camera frames and responses pass through Cloudflare, and inference runs on the Mac.
 
 ### Stop the servers
 
@@ -75,15 +82,17 @@ Both endpoints accept request bodies up to 4 MiB and JPEGs up to 1600 pixels on 
 
 ## 휴대폰에서 시작하기
 
-Mac의 이 폴더에서 아래 명령을 실행한 뒤, 터미널에 표시된 **비공개 카메라 링크 전체**를 휴대폰에서 여세요.
+호스트가 Mac의 프로젝트 폴더에서 아래 명령을 실행한 뒤, 터미널에 표시된 **비공개 카메라 링크 전체**를 참가자에게 보냅니다. `#` 뒤의 문자열까지 복사하세요.
 
 ```sh
-.venv/bin/python run-https.py
+caffeinate -i .venv/bin/python run-https.py
 ```
 
 터널 프로그램이 없다면 먼저 `brew install cloudflared`를 실행하세요. 링크를 아는 사람은 다른 네트워크에서도 접속할 수 있습니다. 영상에서 추출한 장면과 답변은 Cloudflare를 거치며, 이미지 분석과 번역은 Mac에서 실행됩니다. 터미널에서 Ctrl+C를 누르면 서버와 링크가 종료됩니다. 다시 실행하면 새 링크가 생깁니다.
 
 ## 실시간 영상
+
+참가자는 각자 휴대폰에서 초대 링크를 열고 **카메라 켜기**를 누릅니다. 카메라 접근을 허용하면 자기 화면에 보이는 장면을 한 문장씩 읽을 수 있습니다. **한국어**를 선택하면 Mac이 장면 설명을 한국어로 번역합니다. 특정 사진에 대해 직접 묻고 싶을 때는 **사진으로 질문**을 여세요. 어느 언어를 선택했든 한국어 질문은 영어로 번역해 모델에 전달하고, 답변은 선택한 언어로 보여 줍니다.
 
 ### 내 Mac에서 접속자 확인하기
 
