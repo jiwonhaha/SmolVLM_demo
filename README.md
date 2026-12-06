@@ -8,6 +8,10 @@ Ask questions about a phone photo or get live captions from the camera. An Apple
 
 Each guest opens the invite on their own phone and gets captions for their own camera. The phone sends individual frames through Cloudflare to the host Mac. SmolVLM describes each frame in one sentence, and the Mac translates the caption when the guest selects **한국어**.
 
+![Live camera showing a caption beneath astronaut Eileen Collins, with controls to save the frame, read the caption aloud, or record video](docs/live-session.webp)
+
+This example uses the NASA sample portrait as a virtual camera. The caption below the frame came from SmolVLM during the session.
+
 1. **Host a session.** After the [Mac setup](#run-on-an-apple-silicon-mac), run `caffeinate -i .venv/bin/python run-https.py` from the repository root. Send guests the full HTTPS link printed in Terminal, including everything after `#`. Anyone with that link can join.
 2. **Join from a phone.** Open the link, choose **한국어** or **English**, tap **Start camera**, and allow camera access. Keep the page visible to continue receiving captions. To ask your own question about a still image, choose **Photo Q&A**. You can type in Korean with either language selected. The Mac translates the question into English for SmolVLM and returns the answer in your selected language.
 3. **Save a moment.** The Mac processes automatic caption frames in memory. Tap **Save frame to Mac** to keep a JPEG in the host’s `saved-photos/` folder. For a silent video on your phone, enable **Record video** before starting the camera, then tap **Stop** and **Download recording**.
