@@ -1,4 +1,4 @@
-"""A phone photo, a question, and a local SmolVLM model."""
+"""A phone photo, a question, and a local vision-language model."""
 import asyncio
 import base64
 import binascii
@@ -24,7 +24,7 @@ from translation import english, korean
 
 STATIC = Path(__file__).parent / "static"
 PHOTOS = Path(__file__).resolve().parent / "saved-photos"
-MODEL = os.environ.get("SMOLVLM_MODEL", "mlx-community/SmolVLM-Instruct-8bit")
+MODEL = os.environ.get("SMOLVLM_MODEL", "mlx-community/Qwen3-VL-8B-Instruct-4bit")
 MAX_BODY = 4 * 1024 * 1024
 app = FastAPI(docs_url=None, redoc_url=None)
 app.include_router(presence_router)
@@ -68,6 +68,8 @@ def answer(photo, query):
     prompt = english(query.question.strip())
     if context:
         prompt = f"Earlier questions about this photo:\n{context}\nCurrent question: {prompt}"
+    prompt = ("Answer the question concisely using visible details. "
+              "If the image does not establish the answer, say so.\n" + prompt)
     formatted = apply_chat_template(processor, config, prompt, num_images=1)
     result = generate(model, processor, formatted, image=[photo], max_tokens=160, verbose=False)
     reply = result.text.strip()

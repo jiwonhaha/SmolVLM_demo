@@ -1,14 +1,15 @@
 const el = id => document.getElementById(id);
-const file = el('file'), question = el('question'), statusLine = el('status');
+const photoFile = el('photo-file');
+const question = el('question'), statusLine = el('status');
 let photo = '', history = [], busy = false;
 
 function refresh() {
   el('ask').disabled = busy || !question.value.trim();
-  el('take').disabled = busy;
+  photoFile.disabled = busy;
+  el('webcam').disabled = busy;
   question.disabled = busy;
   el('retry').disabled = busy;
 }
-el('take').onclick = () => file.click();
 question.oninput = refresh;
 for (const suggestion of document.querySelectorAll('.suggestions button')) {
   suggestion.onclick = () => {
@@ -20,15 +21,35 @@ for (const suggestion of document.querySelectorAll('.suggestions button')) {
 }
 
 function jpegData(image) {
-  const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+  const width = image.videoWidth || image.naturalWidth;
+  const height = image.videoHeight || image.naturalHeight;
+  const scale = Math.min(1, 1280 / Math.max(width, height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
   canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/jpeg', .84);
 }
 
-file.onchange = async () => {
+async function usePhoto(jpeg) {
+  photo = jpeg;
+  el('preview').src = photo;
+  el('preview').dataset.alt = 'preview';
+  el('preview').alt = translate('preview');
+  setMessage(el('frame-label'), 'selectedPhoto');
+  el('photo-credit').hidden = true;
+  el('answers').replaceChildren();
+  history = [];
+  question.value = '';
+  question.dataset.placeholder = 'example';
+  question.placeholder = translate('example');
+  delete statusLine.dataset.i18n;
+  statusLine.textContent = '';
+  await saveSelected();
+}
+
+async function selectPhoto(event) {
+  const file = event.currentTarget;
   const selected = file.files[0];
   if (!selected) return;
   busy = true;
@@ -38,21 +59,7 @@ file.onchange = async () => {
     const image = new Image();
     image.src = url;
     await image.decode();
-    photo = jpegData(image);
-    el('preview').src = photo;
-    el('preview').dataset.alt = 'preview';
-    el('preview').alt = translate('preview');
-    setMessage(el('frame-label'), 'selectedPhoto');
-    el('photo-credit').hidden = true;
-    setMessage(el('take'), 'retake');
-    el('answers').replaceChildren();
-    history = [];
-    question.value = '';
-    question.dataset.placeholder = 'example';
-    question.placeholder = translate('example');
-    delete statusLine.dataset.i18n;
-    statusLine.textContent = '';
-    await saveSelected();
+    await usePhoto(jpegData(image));
   } catch {
     setMessage(statusLine, 'photoError');
   } finally {
@@ -60,6 +67,86 @@ file.onchange = async () => {
     file.value = '';
     busy = false;
     refresh();
+  }
+}
+photoFile.onchange = selectPhoto;
+
+const dialog = el('camera-dialog'), video = el('camera-preview'), shutter = el('shutter');
+const cameraStatus = el('camera-status');
+// Phones and iPads already offer the camera in their native image picker.
+const mobilePicker = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+el('webcam').hidden = mobilePicker;
+let cameraRequest = null;
+
+function releaseCamera() {
+  cameraRequest = null;
+  shutter.disabled = true;
+  video.srcObject?.getTracks().forEach(track => track.stop());
+  video.srcObject = null;
+}
+
+function closeCamera() {
+  releaseCamera();
+  if (dialog.open) dialog.close();
+}
+
+el('cancel-camera').onclick = closeCamera;
+dialog.addEventListener('close', () => { if (!dialog.open) releaseCamera(); });
+window.addEventListener('pagehide', closeCamera);
+document.addEventListener('visibilitychange', () => { if (document.hidden) closeCamera(); });
+
+el('webcam').onclick = async () => {
+  if (busy || dialog.open) return;
+  const request = Symbol();
+  cameraRequest = request;
+  dialog.showModal();
+  setMessage(cameraStatus, 'opening');
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setMessage(cameraStatus, 'setup');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:false, video:true});
+    if (!dialog.open || cameraRequest !== request) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    video.srcObject = stream;
+    stream.getVideoTracks()[0].onended = () => {
+      if (cameraRequest !== request) return;
+      releaseCamera();
+      setMessage(cameraStatus, 'disconnected');
+    };
+    await video.play();
+    if (!dialog.open || cameraRequest !== request) return;
+    delete cameraStatus.dataset.i18n;
+    cameraStatus.textContent = '';
+    shutter.disabled = false;
+    shutter.focus();
+  } catch (error) {
+    if (!dialog.open || cameraRequest !== request) return;
+    releaseCamera();
+    const messages = {NotAllowedError:'permission', NotFoundError:'noWebcam'};
+    setMessage(cameraStatus, messages[error.name] || 'cameraError');
+  }
+};
+
+shutter.onclick = async () => {
+  if (busy || shutter.disabled || !video.videoWidth) return;
+  busy = true;
+  refresh();
+  try {
+    const jpeg = jpegData(video);
+    closeCamera();
+    await usePhoto(jpeg);
+  } catch {
+    closeCamera();
+    setMessage(statusLine, 'photoError');
+  } finally {
+    busy = false;
+    refresh();
+    el('webcam').focus();
   }
 };
 

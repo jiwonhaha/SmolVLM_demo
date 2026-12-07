@@ -1,4 +1,4 @@
-"""Local translation for SmolVLM's English visual reasoning."""
+"""Local translation for English visual reasoning."""
 import re
 from functools import lru_cache
 from pathlib import Path

@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <script defer src="/static/language.js"></script>
   <script defer src="/static/presence.js"></script>
-  <script defer src="/static/save-photo.js"></script>
+  <script defer src="/static/save-photo.js?v=2"></script>
   <script defer src="/static/live.js"></script>
 </head>
 <body>
@@ -28,10 +28,11 @@
       <section id="viewer" class="instrument viewer" data-aria-label="liveCamera" aria-label="실시간 카메라">
         <div class="instrument-bar"><span class="signal" aria-hidden="true"></span><span data-i18n="cameraView">실시간 카메라 화면</span></div>
         <div class="screen monitor">
-          <div class="idle-optic" aria-hidden="true"></div>
           <video id="view" autoplay muted playsinline data-aria-label="cameraView" aria-label="실시간 카메라 화면"></video>
+          <button id="start" class="primary" data-i18n="start">카메라 켜기</button>
         </div>
-        <p id="caption" aria-live="polite" data-i18n="captionHint">카메라를 켜면 화면에 보이는 장면을 설명해 드려요.</p>
+        <p id="setup" hidden data-i18n="setup">호스트가 보낸 HTTPS 초대 링크를 열어 카메라를 사용하세요.</p>
+        <p id="caption" aria-live="polite" data-i18n="captionHint">카메라를 켜면 여기에 자막이 표시돼요.</p>
         <div class="camera-controls">
           <button id="fullscreen" hidden data-i18n="fullscreen">전체 화면</button>
           <button id="flip" hidden data-i18n="flip">카메라 전환</button>
@@ -46,8 +47,6 @@
           <label><span data-i18n="voice">장면 설명을 소리 내어 읽기</span><input type="checkbox" id="voice" checked></label>
           <label><span data-i18n="record">동영상도 녹화하기</span><input type="checkbox" id="record"></label>
         </div>
-        <p id="setup" hidden data-i18n="setup">실시간 카메라는 HTTPS로 접속해야 사용할 수 있어요. 서버 Mac에서 .venv/bin/python run-https.py를 실행한 뒤 휴대폰에서 비공개 링크를 여세요.</p>
-        <button id="start" class="primary" data-i18n="start">카메라 켜기</button>
         <a id="save" hidden data-i18n="download">녹화한 영상 내려받기</a>
       </section>
     </div>
@@ -61,7 +60,6 @@
       <p id="presence-status" role="status"></p>
     </details>
   </main>
-  <footer><span><span data-i18n="modelCredit">시각 언어 모델</span> · <a href="https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct">Hugging Face SmolVLM</a></span>
-    <a class="paper" href="https://arxiv.org/abs/2504.05299" data-i18n="paper">연구 논문 ↗</a></footer>
+  <footer><span lang="en">Made by <strong>jiwonpark</strong></span></footer>
 </body>
 </html>

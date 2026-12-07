@@ -6,7 +6,8 @@ async function saveCameraPhoto(jpeg, feedback) {
       method: 'POST', headers: {'Content-Type': 'image/jpeg'}, body: data
     });
     if (!response.ok) throw new Error('사진 전송 실패');
-    setMessage(feedback, 'saved');
+    delete feedback.dataset.i18n;
+    feedback.textContent = '';
   } catch (error) {
     setMessage(feedback, 'saveError');
     throw error;

@@ -1,27 +1,25 @@
 # Camera QA · 카메라로 물어보기
 
-Ask questions about a phone photo or get live captions from the camera. An Apple Silicon Mac runs SmolVLM locally. The phone needs only a browser. Both modes support English and Korean.
+Ask questions about a phone photo or get live captions from the camera. An Apple Silicon Mac runs Qwen3-VL locally. The phone needs only a browser. Both modes support English and Korean.
 
 ![Camera QA showing the NASA sample portrait beside the question form](docs/photo-qa.webp)
 
 ## Live session overview
 
-Each guest opens the invite on their own phone and gets captions for their own camera. The phone sends individual frames through Cloudflare to the host Mac. SmolVLM describes each frame in one sentence, and the Mac translates the caption when the guest selects **한국어**.
+Each guest opens the invite on their own phone and gets captions for their own camera. The phone sends individual frames through Cloudflare to the host Mac. Qwen3-VL describes each frame in one sentence, and the Mac translates the caption when the guest selects **한국어**.
 
 ![Live camera showing a caption beneath astronaut Eileen Collins, with controls to save the frame, read the caption aloud, or record video](docs/live-session.webp)
 
 This example uses the NASA sample portrait as a virtual camera. The caption below the frame came from SmolVLM during the session.
 
 1. **Host a session.** After the [Mac setup](#run-on-an-apple-silicon-mac), run `caffeinate -i .venv/bin/python run-https.py` from the repository root. Send guests the full HTTPS link printed in Terminal, including everything after `#`. Anyone with that link can join.
-2. **Join from a phone.** Open the link, choose **한국어** or **English**, tap **Start camera**, and allow camera access. Keep the page visible to continue receiving captions. To ask your own question about a still image, choose **Photo Q&A**. You can type in Korean with either language selected. The Mac translates the question into English for SmolVLM and returns the answer in your selected language.
+2. **Join from a phone.** Open the link, choose **한국어** or **English**, tap **Start camera**, and allow camera access. Keep the page visible to continue receiving captions. To ask your own question about a still image, choose **Photo Q&A**. You can type in Korean with either language selected. The Mac translates the question into English for Qwen3-VL and returns the answer in your selected language.
 3. **Save a moment.** The Mac processes automatic caption frames in memory. Tap **Save frame to Mac** to keep a JPEG in the host’s `saved-photos/` folder. For a silent video on your phone, enable **Record video** before starting the camera, then tap **Stop** and **Download recording**.
 4. **End the session.** **Stop** turns off that guest’s camera. To close the invite for everyone, the host presses **Ctrl+C** in the launcher terminal. Keep the Mac awake and online until then. The next launch prints a new invite.
 
 ## Model credits and references
 
-Camera QA uses Hugging Face’s pretrained **SmolVLM-Instruct** to answer photo questions and caption individual camera frames. The default checkpoint is the MLX Community’s 8-bit conversion for Apple Silicon. [Original model card](https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct) · [8-bit MLX checkpoint](https://huggingface.co/mlx-community/SmolVLM-Instruct-8bit)
-
-Andrés Marafioti et al. (2025). *SmolVLM: Redefining small and efficient multimodal models*. arXiv:2504.05299. [Read the paper](https://arxiv.org/abs/2504.05299)
+Camera QA uses **Qwen3-VL-8B-Instruct** for photo questions and live captions. The default checkpoint is the MLX Community’s 4-bit conversion for Apple Silicon. [Original model card](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct) · [4-bit MLX checkpoint](https://huggingface.co/mlx-community/Qwen3-VL-8B-Instruct-4bit)
 
 The photo page opens with a public-domain NASA portrait of astronaut Eileen Collins, distributed by scikit-image. You can ask about this sample before taking a photo. [Image credit and provenance](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
 
@@ -42,7 +40,7 @@ Choose one launcher from the repository root.
 | Live camera on the same Wi-Fi | `./run-live.sh` | Install and trust the printed CA certificate on the phone, then open the printed HTTPS address. |
 | Live camera from another network | `.venv/bin/python run-https.py` | Install `cloudflared` first with `brew install cloudflared`. Share the full printed HTTPS link, including the part after `#`. |
 
-Choose the sample photo and ask a question, or open **Live camera** and allow camera access. The Mac downloads the vision model on the first question and the translation model on the first translation. Both use `.cache/huggingface/` by default.
+On **Photo Q&A**, ask about the sample or tap **Choose photo** to open your device’s image picker. On supported phones you can also take a new photo there. On a computer, select **Take photo**, allow webcam access, then select **Capture**. For continuous captions, open **Live camera** and allow camera access. The Mac downloads the vision model on the first question and the translation model on the first translation. Both use `.cache/huggingface/` by default.
 
 ### Stop the servers
 
@@ -54,7 +52,7 @@ Press **Ctrl+C** in the terminal running the camera launcher. For `run-https.py`
 | --- | --- |
 | Photo questions | `static/app.js` resizes the selected image to at most 1280 pixels on its longest side, saves it once through the photo API, and sends the JPEG with each question. The browser includes up to three previous exchanges about that photo and clears them when the photo changes. |
 | Live captions | `static/live.js` captures a JPEG frame up to 768 pixels on its longest side and asks for a one-sentence description. After a successful response, it waits 1.5 seconds before sampling again. Optional speech and video recording run in the browser. |
-| Inference | `app.py` validates the request, builds a single-image prompt, and generates up to 160 tokens with `mlx-community/SmolVLM-Instruct-8bit`. The model loads on first use. A single worker handles inference, and overlapping questions receive HTTP 429. |
+| Inference | `app.py` validates the request, builds a single-image prompt, and generates up to 160 tokens with `mlx-community/Qwen3-VL-8B-Instruct-4bit`. The model loads on first use. A single worker handles inference, and overlapping questions receive HTTP 429. |
 | Translation | `translation.py` uses NLLB-200 Distilled 600M through CTranslate2 on the Mac CPU. It translates Korean questions and history into English before inference, then translates the answer when the selected output language is Korean. |
 
 ### Who’s here
@@ -82,7 +80,7 @@ Both endpoints accept request bodies up to 4 MiB and JPEGs up to 1600 pixels on 
 
 ## 한국어 사용 안내
 
-휴대폰으로 사진을 찍고 질문하거나, 카메라에 보이는 장면을 자막과 음성으로 확인할 수 있습니다. 화면 상단에서 **한국어** 또는 **English**를 선택하면 메뉴, 새 답변, 실시간 자막과 음성에 적용됩니다. 같은 브라우저에서는 다음에 접속해도 선택한 언어를 기억합니다. Mac에서 SmolVLM이 사진을 분석하고 한국어 번역에는 NLLB를 사용합니다.
+휴대폰으로 사진을 찍고 질문하거나, 카메라에 보이는 장면을 자막과 음성으로 확인할 수 있습니다. 화면 상단에서 **한국어** 또는 **English**를 선택하면 메뉴, 새 답변, 실시간 자막과 음성에 적용됩니다. 같은 브라우저에서는 다음에 접속해도 선택한 언어를 기억합니다. Mac에서 Qwen3-VL로 사진을 분석하고 한국어 번역에는 NLLB를 사용합니다.
 
 ## 휴대폰에서 시작하기
 
@@ -116,7 +114,7 @@ caffeinate -i .venv/bin/python run-https.py
 
 ## 사진으로 질문
 
-**사진 찍고 저장하기**를 눌러 촬영하거나 앨범에서 선택한 뒤 “책상 위에 뭐가 있나요?”처럼 질문하세요. 같은 사진에 대해 이어서 물으면 최근 질문과 답변 세 쌍을 참고합니다. **다시 찍고 저장하기**로 사진을 바꾸면 이전 대화가 지워집니다.
+**사진 선택**을 눌러 사진을 고른 뒤 “책상 위에 뭐가 있나요?”처럼 질문하세요. 휴대폰에서는 선택창에서 카메라를 고를 수도 있습니다. 컴퓨터에서는 **사진 찍기**를 누르고 웹캠 접근을 허용한 뒤 **촬영**을 누르세요. 같은 사진에 대해 이어서 물으면 최근 질문과 답변 세 쌍을 참고합니다. 사진을 바꾸면 이전 대화가 지워집니다.
 
 선택한 사진은 크기를 줄여 Mac의 `saved-photos/` 폴더에 JPEG로 저장합니다. 같은 사진을 재전송하면 한 파일만 남습니다. 후속 질문이나 자동 장면 설명은 사진을 추가로 저장하지 않습니다.
 
